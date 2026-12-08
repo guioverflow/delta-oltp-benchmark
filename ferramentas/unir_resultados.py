@@ -9,8 +9,9 @@ destino = raiz / "unificado"
 shutil.rmtree(destino, ignore_errors=True)
 for sub in ("raw", "degrade", "ambiente"):
     (destino / sub).mkdir(parents=True, exist_ok=True)
-for nuvem in ("aws", "azure"):
-    origem = raiz / nuvem / "results"
+# results_v1 não entra: suas 36 execuções já estão em results_aws.
+for nuvem in ("results_aws", "results_azure"):
+    origem = raiz / nuvem
     for sub in ("raw", "degrade", "ambiente"):
         for f in (origem / sub).glob("*"):
             shutil.copy2(f, destino / sub / f.name)

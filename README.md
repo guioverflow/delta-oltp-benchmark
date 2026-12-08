@@ -16,7 +16,9 @@ O experimento submete o Delta Lake (biblioteca `deltalake`/delta-rs 1.7.0) e o P
 | `bench/ambiente.py` | Registra versões, configuração do PostgreSQL e RTT até o banco e o armazenamento |
 | `bench/analyze.py` | Gera tabelas, figuras e resumos (percentis agrupados e IC 95%) |
 | `ferramentas/` | União dos resultados, conferência dos números do artigo e comparação do gerador com o YCSB |
-| `resultados/aws/`, `resultados/azure/` | Resultados brutos de todas as execuções e os *logs* das rodadas |
+| `resultados/results_aws/` | Todas as 114 execuções na AWS (a rodada de 05/12 e a de 07/12), o experimento de acúmulo e o *log* da rodada |
+| `resultados/results_azure/` | As 36 execuções na Azure, o experimento de acúmulo e o *log* da rodada |
+| `resultados/results_v1/` | Cópia da primeira rodada na AWS (05/12), mantida como registro; suas execuções já estão em `results_aws/` |
 
 ## Origem do gerador de carga
 
@@ -50,7 +52,7 @@ bash overnight.sh base      # AWS (no artigo); na Azure: bash overnight.sh azure
 ```
 O primeiro passo de cada perfil é `bench.py check`: oito escritores concorrentes fazem dez inserções cada, e a rodada é abortada se alguma escrita se perder.
 
-Ao terminar, copie `results/` para o seu computador e destrua a infraestrutura com `terraform destroy` (mesmas variáveis do `apply`).
+Ao terminar, copie `bench/results/` para o seu computador e destrua a infraestrutura com `terraform destroy` (mesmas variáveis do `apply`).
 
 ## Conferir os números do artigo
 
