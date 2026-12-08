@@ -32,7 +32,50 @@ razoes_b = [pg_dl("base", "B", c) for c in (1, 4, 16)]
 cv = P.throughput_cv_pct
 vers = runs[(runs.system == "delta") & (runs.mix == "A") & (runs.clients == 16) & (runs.rows == 100000) & (runs.rows_per_file == 10000) & (runs.rate == 0)]
 versI = runs[(runs.system == "delta") & (runs.mix == "I") & (runs.clients == 16) & (runs.rows == 100000) & (runs.rows_per_file == 10000) & (runs.rate == 0)]
-cps = lambda df, tag: df[df.tag == tag].delta_version.mean() / 140
+import glob
+
+def janela(pad):
+    """Escritas confirmadas por segundo na janela de medição (20 a 140 s), média das repetições."""
+    v = []
+    for f in glob.glob(str(R / "raw" / pad)):
+        d = pd.read_csv(f, usecols=["t", "op", "ok"])
+        v.append(len(d[(d.op != "read") & (d.ok == 1) & (d.t >= 20) & (d.t < 140)]) / 120)
+    return float(np.mean(v)) if v else np.nan
+
+def servido(pad, ini=40, fim=200):
+    """Atualizações concluídas por segundo entre ini e fim s (taxa controlada), média das repetições."""
+    v = []
+    for f in glob.glob(str(R / "raw" / pad)):
+        d = pd.read_csv(f, usecols=["t", "latency_ms"])
+        fim_op = d.t + d.latency_ms / 1000
+        v.append(((fim_op > ini) & (fim_op < fim)).sum() / (fim - ini))
+    return float(np.mean(v)) if v else np.nan
+
+def fim_fila(pad):
+    v = []
+    for f in glob.glob(str(R / "raw" / pad)):
+        d = pd.read_csv(f, usecols=["t", "latency_ms"])
+        v.append((d.t + d.latency_ms / 1000).max())
+    return float(np.mean(v)) if v else np.nan
+
+def servico(rate):
+    fs = glob.glob(str(R / "raw" / f"delta_U_c4_n100000_q{rate:g}_r*.csv.gz"))
+    return float(pd.concat([pd.read_csv(f, usecols=["service_ms"]) for f in fs]).service_ms.median()) if fs else np.nan
+
+def aberturas(pad, lo, hi=None):
+    x = pd.concat([pd.read_csv(f, usecols=["open_ms"]) for f in glob.glob(str(R / "raw" / pad))]).open_ms.dropna()
+    return 100 * float(((x > lo) & (x <= (hi if hi else np.inf))).mean())
+
+def acumulo(pad, n):
+    d = pd.concat([pd.read_csv(f) for f in glob.glob(str(R / "degrade" / pad))])
+    return float(d[(d.op == "read") & (d.n_updates == n)].latency_ms.median())
+
+AWS_A16, AZ_A16 = "delta_A_c16_n100000_r[0-9].csv.gz", "delta_A_c16_n100000_r[0-9]_azure-centralus.csv.gz"
+AWS_I16, AZ_I16 = "delta_I_c16_n100000_r[0-9].csv.gz", "delta_I_c16_n100000_r[0-9]_azure-centralus.csv.gz"
+DEG_AWS = "degrade_delta_insert_n100000.csv degrade_delta_insert_n100000_r2.csv degrade_delta_insert_n100000_r3.csv"
+deg_aws = lambda n: float(pd.concat([pd.read_csv(R / "degrade" / f) for f in DEG_AWS.split()]).query("op == 'read' and n_updates == @n").latency_ms.median())
+cresc = [p(t, "delta", m, 16, "throughput_ops") / p(t, "delta", m, 1, "throughput_ops") for t in ("base", AZ) for m in "AI"]
+# Toda escrita confirmada ocupa uma versão: versão final = escritas confirmadas + versões da carga inicial.
 
 C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância relativa)
  ("Razão PG/Delta, A e I: mínimo", 170, min(razoes), "pooled_summary throughput", .03),
@@ -53,7 +96,7 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Azure 1 cliente: regravar (ms)", 374, b(AZ, "A", 1, "update", "rewrite_ms"), "breakdown_pooled", .02),
  ("Azure 1 cliente: confirmar (ms)", 61, b(AZ, "A", 1, "update", "commit_ms"), "breakdown_pooled", .03),
  ("Regravação 1 mil linhas/arq., AWS (ms)", 101, b("base", "A", 4, "update", "rewrite_ms", rpf=1000), "breakdown_pooled (4 clientes)", .03),
- ("Regravação 10 mil linhas/arq., AWS, 4 cl. (ms)", 430, b("base", "B", 4, "update", "rewrite_ms"), "breakdown_pooled (mistura B, 4 clientes)", .05),
+ ("Regravação 10 mil linhas/arq., AWS, 4 cl. (ms)", 418, b("base", "B", 4, "update", "rewrite_ms"), "breakdown_pooled (mistura B, 4 clientes)", .05),
  ("Regravação 10 mil linhas/arq., AWS, 1 cl. (ms)", 413, b("base", "B", 1, "update", "rewrite_ms"), "breakdown_pooled (mistura B, 1 cliente)", .01),
  ("Regravação 10 mil linhas/arq., Azure, 1 cl. (ms)", 374, b(AZ, "A", 1, "update", "rewrite_ms"), "breakdown_pooled", .01),
  ("Regravação 100 mil linhas/arq., AWS (ms)", 1678, b("base", "A", 4, "update", "rewrite_ms", rpf=100000), "breakdown_pooled (4 clientes)", .02),
@@ -61,10 +104,13 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("AWS: confirmar (ms)", 138, b("base", "B", 1, "update", "commit_ms"), "breakdown_pooled (mistura B, 1 cliente)", .05),
  ("Razão PG/Delta, I, 1 cliente, AWS", 550, pg_dl("base", "I", 1), "pooled_summary", .03),
  ("Razão PG/Delta, I, 1 cliente, Azure", 180, pg_dl(AZ, "I", 1), "pooled_summary", .03),
- ("Confirmações/s, A, 16 cl., AWS", 4.3, cps(vers, "base"), "runs.jsonl delta_version/140 s", .05),
- ("Confirmações/s, A, 16 cl., Azure", 3.9, cps(vers, AZ), "runs.jsonl delta_version/140 s", .05),
- ("Confirmações/s, I, 16 cl., AWS", 6.4, cps(versI, "base"), "runs.jsonl delta_version/140 s", .05),
- ("Confirmações/s, I, 16 cl., Azure", 12.7, cps(versI, AZ), "runs.jsonl delta_version/140 s", .05),
+ ("Confirmações/s na janela, A, 16 cl., AWS", 4.1, janela(AWS_A16), "raw, escritas ok entre 20 e 140 s", .02),
+ ("Confirmações/s na janela, A, 16 cl., Azure", 3.6, janela(AZ_A16), "raw, escritas ok entre 20 e 140 s", .02),
+ ("Confirmações/s na janela, I, 16 cl., AWS", 6.2, janela(AWS_I16), "raw, escritas ok entre 20 e 140 s", .02),
+ ("Confirmações/s na janela, I, 16 cl., Azure", 12.2, janela(AZ_I16), "raw, escritas ok entre 20 e 140 s", .02),
+ ("Teto das atualizações AWS/Azure: +14%", 14, 100 * (janela(AWS_A16) / janela(AZ_A16) - 1), "raw", .05),
+ ("Crescimento da vazão 1->16 cl.: mínimo", 3.5, min(cresc), "pooled_summary", .02),
+ ("Crescimento da vazão 1->16 cl.: máximo", 7.8, max(cresc), "pooled_summary", .02),
  ("Conflitos A 4 cl. (%)", 17, 100 * p("base", "delta", "A", 4, "conflict_rate"), "pooled_summary", .05),
  ("Conflitos A 16 cl. AWS (%)", 55, 100 * p("base", "delta", "A", 16, "conflict_rate"), "pooled_summary", .02),
  ("Conflitos A 16 cl. Azure (%)", 54, 100 * p(AZ, "delta", "A", 16, "conflict_rate"), "pooled_summary", .02),
@@ -79,7 +125,17 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Taxa 2/s: p99 (s)", 12, p("base", "delta", "U", 4, "update_p99_ms", rate=2.0) / 1000, "pooled_summary", .03),
  ("Taxa 4/s: p50 (s)", 55, p("base", "delta", "U", 4, "update_p50_ms", rate=4.0) / 1000, "pooled_summary", .03),
  ("Taxa ≤1/s: conflitos < 7%", 7, 100 * max(p("base", "delta", "U", 4, "conflict_rate", rate=r) for r in (0.5, 1.0)), "pooled_summary", 0),
- ("Capacidade malha fechada A 4 cl. (op/s)", 3.8, p("base", "delta", "A", 4, "throughput_ops"), "pooled_summary", .02),
+ ("Capacidade: concluídas/s com 4/s oferecidas", 2.3, servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, conclusões entre 40 e 200 s", .03),
+ ("2/s em relação à capacidade (%)", 87, 100 * 2 / servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw", .02),
+ ("Fila de 4/s esvaziada após (s)", 250, fim_fila("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, última conclusão", .03),
+ ("Tempo de serviço: mínimo (s)", 1.2, min(servico(r) for r in (0.5, 1, 2, 4)) / 1000, "raw service_ms", .05),
+ ("Tempo de serviço: máximo (s)", 1.3, max(servico(r) for r in (0.5, 1, 2, 4)) / 1000, "raw service_ms", .05),
+ ("Azure 16 cl.: aberturas > 2 s (%)", 12, aberturas(AZ_A16, 2000), "raw open_ms", .05),
+ ("Azure 16 cl.: aberturas de 4,5 a 5,5 s (%)", 10, aberturas(AZ_A16, 4500, 5500), "raw open_ms", .05),
+ ("Acúmulo AWS: leitura após 100 inserções (ms)", 671, deg_aws(100), "degrade, 3 repetições", .01),
+ ("Acúmulo AWS: leitura ao final (ms)", 680, deg_aws(2000), "degrade, 3 repetições", .01),
+ ("Acúmulo Azure: leitura após 100 inserções (ms)", 323, acumulo("degrade_delta_insert_n100000_azure-centralus.csv", 100), "degrade", .01),
+ ("Acúmulo Azure: leitura ao final (ms)", 346, acumulo("degrade_delta_insert_n100000_azure-centralus.csv", 2000), "degrade", .01),
  ("1 mil linhas/arq.: conflitos 4 cl. (%)", 3.7, 100 * p("base", "delta", "A", 4, "conflict_rate", rpf=1000), "pooled_summary", .05),
  ("1 mil linhas/arq.: conflitos 16 cl. (%)", 21, 100 * p("base", "delta", "A", 16, "conflict_rate", rpf=1000), "pooled_summary", .05),
  ("1 arquivo: conflitos 16 cl. (%)", 92, 100 * p("base", "delta", "A", 16, "conflict_rate", rpf=100000), "pooled_summary", .02),
@@ -92,6 +148,15 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Mistura B: leitura PG 16 cl. (ms)", 0.68, p("base", "pg", "B", 16, "read_p50_ms"), "pooled_summary", .03),
 ]
 ok_all = True
+cf = []
+for _, r in runs[runs.system == "delta"].dropna(subset=["delta_version"]).iterrows():
+    f = R / "raw" / (r.run_id + ("_" + r.tag if r.tag != "base" and not r.run_id.endswith(r.tag) else "") + ".csv.gz")
+    if f.exists():
+        d = pd.read_csv(f, usecols=["op", "ok"])
+        carga = int(r.rows // r.rows_per_file) - 1  # a carga cria uma versão por arquivo, a partir da versão 0
+        cf.append(int(r.delta_version) - carga == int(((d.op != "read") & (d.ok == 1)).sum()))
+print(f"Versão final = escritas confirmadas + versões da carga em {sum(cf)} de {len(cf)} execuções do Delta Lake")
+ok_all &= bool(cf) and all(cf)
 for nome, txt, calc, origem, tol in C:
     if tol == "eq":  # valor exato
         ok = round(calc) == txt
