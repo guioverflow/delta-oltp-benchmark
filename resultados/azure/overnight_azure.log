@@ -1,0 +1,255 @@
+=== início do perfil azure: Mon Dec  7 20:09:16 UTC 2026 | azure centralus vm=Standard_D8s_v6 pg=GP_Standard_D2ds_v5 pg16
+escritas confirmadas: 80/80; linhas na tabela: 80; versão: 80
+OK: commits concorrentes funcionando sem perda de escritas.
+ambiente azure-centralus: PG SELECT 1 p50 = 0.14 ms | objeto PUT p50 = 14.9 ms, GET p50 = 6.5 ms
+=== etiqueta desta região: azure-centralus
+$ prepare --rows 100000
+[pg] usertable_pristine_100000 carregada em 3.7s
+$ run --system delta --mix A --clients 1 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c1_n100000_r1_azure-centralus] tabela pronta em 4.4s; executando 1 clientes
+[delta_A_c1_n100000_r1_azure-centralus] 266 operações (266 ok) -> results/raw/delta_A_c1_n100000_r1_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 1 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c1_n100000_r1_azure-centralus] tabela pronta em 2.9s; executando 1 clientes
+[pg_A_c1_n100000_r1_azure-centralus] 161309 operações (161309 ok) -> results/raw/pg_A_c1_n100000_r1_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 4 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c4_n100000_r1_azure-centralus] tabela pronta em 5.2s; executando 4 clientes
+[delta_A_c4_n100000_r1_azure-centralus] 775 operações (775 ok) -> results/raw/delta_A_c4_n100000_r1_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 4 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c4_n100000_r1_azure-centralus] tabela pronta em 2.8s; executando 4 clientes
+[pg_A_c4_n100000_r1_azure-centralus] 401069 operações (401069 ok) -> results/raw/pg_A_c4_n100000_r1_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 16 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c16_n100000_r1_azure-centralus] tabela pronta em 5.3s; executando 16 clientes
+
+thread 'tokio-rt-worker' (6453) panicked at /home/runner/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/object_store-0.13.2/src/buffered.rs:369:41:
+Already shut down
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+[delta_A_c16_n100000_r1_azure-centralus] 1170 operações (1166 ok) -> results/raw/delta_A_c16_n100000_r1_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 16 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c16_n100000_r1_azure-centralus] tabela pronta em 2.7s; executando 16 clientes
+[pg_A_c16_n100000_r1_azure-centralus] 1169176 operações (1169176 ok) -> results/raw/pg_A_c16_n100000_r1_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 1 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c1_n100000_r1_azure-centralus] tabela pronta em 5.0s; executando 1 clientes
+[delta_I_c1_n100000_r1_azure-centralus] 488 operações (488 ok) -> results/raw/delta_I_c1_n100000_r1_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 1 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c1_n100000_r1_azure-centralus] tabela pronta em 2.2s; executando 1 clientes
+[pg_I_c1_n100000_r1_azure-centralus] 86592 operações (86592 ok) -> results/raw/pg_I_c1_n100000_r1_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 4 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c4_n100000_r1_azure-centralus] tabela pronta em 5.3s; executando 4 clientes
+[delta_I_c4_n100000_r1_azure-centralus] 1194 operações (1194 ok) -> results/raw/delta_I_c4_n100000_r1_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 4 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c4_n100000_r1_azure-centralus] tabela pronta em 2.2s; executando 4 clientes
+[pg_I_c4_n100000_r1_azure-centralus] 206355 operações (206355 ok) -> results/raw/pg_I_c4_n100000_r1_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 16 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c16_n100000_r1_azure-centralus] tabela pronta em 5.0s; executando 16 clientes
+[delta_I_c16_n100000_r1_azure-centralus] 1755 operações (1755 ok) -> results/raw/delta_I_c16_n100000_r1_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 16 --rows 100000 --rep 1 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c16_n100000_r1_azure-centralus] tabela pronta em 2.2s; executando 16 clientes
+[pg_I_c16_n100000_r1_azure-centralus] 685011 operações (685011 ok) -> results/raw/pg_I_c16_n100000_r1_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 1 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c1_n100000_r2_azure-centralus] tabela pronta em 4.6s; executando 1 clientes
+[delta_A_c1_n100000_r2_azure-centralus] 276 operações (276 ok) -> results/raw/delta_A_c1_n100000_r2_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 1 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c1_n100000_r2_azure-centralus] tabela pronta em 2.9s; executando 1 clientes
+[pg_A_c1_n100000_r2_azure-centralus] 159029 operações (159029 ok) -> results/raw/pg_A_c1_n100000_r2_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 4 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c4_n100000_r2_azure-centralus] tabela pronta em 4.8s; executando 4 clientes
+[delta_A_c4_n100000_r2_azure-centralus] 908 operações (908 ok) -> results/raw/delta_A_c4_n100000_r2_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 4 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c4_n100000_r2_azure-centralus] tabela pronta em 2.2s; executando 4 clientes
+[pg_A_c4_n100000_r2_azure-centralus] 401559 operações (401559 ok) -> results/raw/pg_A_c4_n100000_r2_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 16 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c16_n100000_r2_azure-centralus] tabela pronta em 4.4s; executando 16 clientes
+[delta_A_c16_n100000_r2_azure-centralus] 1207 operações (1206 ok) -> results/raw/delta_A_c16_n100000_r2_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 16 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c16_n100000_r2_azure-centralus] tabela pronta em 2.2s; executando 16 clientes
+[pg_A_c16_n100000_r2_azure-centralus] 1177688 operações (1177688 ok) -> results/raw/pg_A_c16_n100000_r2_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 1 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c1_n100000_r2_azure-centralus] tabela pronta em 4.5s; executando 1 clientes
+[delta_I_c1_n100000_r2_azure-centralus] 529 operações (529 ok) -> results/raw/delta_I_c1_n100000_r2_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 1 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c1_n100000_r2_azure-centralus] tabela pronta em 2.2s; executando 1 clientes
+[pg_I_c1_n100000_r2_azure-centralus] 88571 operações (88571 ok) -> results/raw/pg_I_c1_n100000_r2_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 4 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c4_n100000_r2_azure-centralus] tabela pronta em 4.6s; executando 4 clientes
+[delta_I_c4_n100000_r2_azure-centralus] 1230 operações (1230 ok) -> results/raw/delta_I_c4_n100000_r2_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 4 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c4_n100000_r2_azure-centralus] tabela pronta em 2.3s; executando 4 clientes
+[pg_I_c4_n100000_r2_azure-centralus] 187887 operações (187887 ok) -> results/raw/pg_I_c4_n100000_r2_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 16 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c16_n100000_r2_azure-centralus] tabela pronta em 4.3s; executando 16 clientes
+[delta_I_c16_n100000_r2_azure-centralus] 1837 operações (1837 ok) -> results/raw/delta_I_c16_n100000_r2_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 16 --rows 100000 --rep 2 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c16_n100000_r2_azure-centralus] tabela pronta em 2.2s; executando 16 clientes
+[pg_I_c16_n100000_r2_azure-centralus] 677080 operações (677080 ok) -> results/raw/pg_I_c16_n100000_r2_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 1 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c1_n100000_r3_azure-centralus] tabela pronta em 4.8s; executando 1 clientes
+[delta_A_c1_n100000_r3_azure-centralus] 262 operações (262 ok) -> results/raw/delta_A_c1_n100000_r3_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 1 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c1_n100000_r3_azure-centralus] tabela pronta em 3.1s; executando 1 clientes
+[pg_A_c1_n100000_r3_azure-centralus] 156155 operações (156155 ok) -> results/raw/pg_A_c1_n100000_r3_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 4 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c4_n100000_r3_azure-centralus] tabela pronta em 4.8s; executando 4 clientes
+[delta_A_c4_n100000_r3_azure-centralus] 833 operações (833 ok) -> results/raw/delta_A_c4_n100000_r3_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 4 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c4_n100000_r3_azure-centralus] tabela pronta em 2.2s; executando 4 clientes
+[pg_A_c4_n100000_r3_azure-centralus] 389014 operações (389014 ok) -> results/raw/pg_A_c4_n100000_r3_azure-centralus.csv.gz
+$ run --system delta --mix A --clients 16 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_A_c16_n100000_r3_azure-centralus] tabela pronta em 4.8s; executando 16 clientes
+[delta_A_c16_n100000_r3_azure-centralus] 924 operações (922 ok) -> results/raw/delta_A_c16_n100000_r3_azure-centralus.csv.gz
+$ run --system pg --mix A --clients 16 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_A_c16_n100000_r3_azure-centralus] tabela pronta em 2.1s; executando 16 clientes
+[pg_A_c16_n100000_r3_azure-centralus] 1148190 operações (1148190 ok) -> results/raw/pg_A_c16_n100000_r3_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 1 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c1_n100000_r3_azure-centralus] tabela pronta em 4.5s; executando 1 clientes
+[delta_I_c1_n100000_r3_azure-centralus] 500 operações (500 ok) -> results/raw/delta_I_c1_n100000_r3_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 1 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c1_n100000_r3_azure-centralus] tabela pronta em 2.2s; executando 1 clientes
+[pg_I_c1_n100000_r3_azure-centralus] 93641 operações (93641 ok) -> results/raw/pg_I_c1_n100000_r3_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 4 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c4_n100000_r3_azure-centralus] tabela pronta em 5.0s; executando 4 clientes
+[delta_I_c4_n100000_r3_azure-centralus] 1191 operações (1191 ok) -> results/raw/delta_I_c4_n100000_r3_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 4 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c4_n100000_r3_azure-centralus] tabela pronta em 2.4s; executando 4 clientes
+[pg_I_c4_n100000_r3_azure-centralus] 201246 operações (201246 ok) -> results/raw/pg_I_c4_n100000_r3_azure-centralus.csv.gz
+$ run --system delta --mix I --clients 16 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[delta_I_c16_n100000_r3_azure-centralus] tabela pronta em 4.7s; executando 16 clientes
+[delta_I_c16_n100000_r3_azure-centralus] 1713 operações (1713 ok) -> results/raw/delta_I_c16_n100000_r3_azure-centralus.csv.gz
+$ run --system pg --mix I --clients 16 --rows 100000 --rep 3 --duration 120 --warmup 20 --rows-per-file 10000
+[pg] usertable_pristine_100000 já existe
+[pg_I_c16_n100000_r3_azure-centralus] tabela pronta em 4.4s; executando 16 clientes
+[pg_I_c16_n100000_r3_azure-centralus] 678068 operações (678068 ok) -> results/raw/pg_I_c16_n100000_r3_azure-centralus.csv.gz
+Matriz concluída em 91.2 min
+$ prepare --rows 100000
+[pg] usertable_pristine_100000 já existe
+$ degrade --system delta --rows 100000 --rep 1 --updates 2000
+[degrade_delta_insert_n100000_azure-centralus] 100/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 200/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 300/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 400/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 500/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 600/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 700/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 800/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 900/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1000/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1100/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1200/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1300/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1400/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1500/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1600/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1700/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1800/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 1900/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] 2000/2000 operações
+[degrade_delta_insert_n100000_azure-centralus] concluído -> results/degrade/degrade_delta_insert_n100000_azure-centralus.csv
+$ degrade --system pg --rows 100000 --rep 1 --updates 2000
+[pg] usertable_pristine_100000 já existe
+[degrade_pg_insert_n100000_azure-centralus] 100/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 200/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 300/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 400/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 500/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 600/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 700/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 800/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 900/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1000/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1100/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1200/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1300/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1400/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1500/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1600/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1700/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1800/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 1900/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] 2000/2000 operações
+[degrade_pg_insert_n100000_azure-centralus] concluído -> results/degrade/degrade_pg_insert_n100000_azure-centralus.csv
+$ degrade --system delta --rows 100000 --rep 1 --updates 2000 --read-recent
+[degrade_delta_insert_n100000_recent_azure-centralus] 100/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 200/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 300/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 400/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 500/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 600/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 700/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 800/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 900/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1000/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1100/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1200/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1300/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1400/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1500/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1600/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1700/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1800/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 1900/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] 2000/2000 operações
+[degrade_delta_insert_n100000_recent_azure-centralus] concluído -> results/degrade/degrade_delta_insert_n100000_recent_azure-centralus.csv
+$ degrade --system pg --rows 100000 --rep 1 --updates 2000 --read-recent
+[pg] usertable_pristine_100000 já existe
+[degrade_pg_insert_n100000_recent_azure-centralus] 100/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 200/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 300/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 400/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 500/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 600/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 700/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 800/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 900/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1000/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1100/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1200/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1300/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1400/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1500/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1600/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1700/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1800/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 1900/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] 2000/2000 operações
+[degrade_pg_insert_n100000_recent_azure-centralus] concluído -> results/degrade/degrade_pg_insert_n100000_recent_azure-centralus.csv
+Matriz concluída em 28.2 min
+ambiente azure-centralus-fim: PG SELECT 1 p50 = 0.14 ms | objeto PUT p50 = 16.5 ms, GET p50 = 7.7 ms
+            tag system   rows  rows_per_file mix  clients  rate  reps  throughput_ops  read_p50_ms  read_p99_ms  update_p50_ms  update_p99_ms  insert_p50_ms  insert_p99_ms  conflict_rate  abort_rate  delta_active_files  delta_log_files
+azure-centralus  delta 100000          10000   A        1   0.0     3            1.90       322.88       655.55         656.85        1380.56            NaN            NaN           0.00         0.0               10.00           156.33
+azure-centralus  delta 100000          10000   A        4   0.0     3            5.94       355.40       685.72         816.29        3502.28            NaN            NaN           0.17         0.0               10.00           428.00
+azure-centralus  delta 100000          10000   A       16   0.0     3            7.46       415.28      5714.18        1881.58       15220.92            NaN            NaN           0.54         0.0               10.00           546.33
+azure-centralus  delta 100000          10000   I        1   0.0     3            3.55          NaN          NaN            NaN            NaN         267.13         532.99           0.00         0.0              515.67           522.33
+azure-centralus  delta 100000          10000   I        4   0.0     3            8.37          NaN          NaN            NaN            NaN         447.16        1029.30           0.00         0.0             1215.00          1229.00
+azure-centralus  delta 100000          10000   I       16   0.0     3           12.24          NaN          NaN            NaN            NaN        1041.80        5196.67           0.12         0.0             1778.33          1797.67
+azure-centralus     pg 100000          10000   A        1   0.0     3         1137.18         0.20         0.27           1.45           3.35            NaN            NaN           0.00         0.0                 NaN              NaN
+azure-centralus     pg 100000          10000   A        4   0.0     3         2850.22         0.22         0.40           2.43           5.43            NaN            NaN           0.00         0.0                 NaN              NaN
+azure-centralus     pg 100000          10000   A       16   0.0     3         8329.82         0.29         0.97           2.66          20.08            NaN            NaN           0.00         0.0                 NaN              NaN
+azure-centralus     pg 100000          10000   I        1   0.0     3          639.06          NaN          NaN            NaN            NaN           1.43           3.57           0.00         0.0                 NaN              NaN
+azure-centralus     pg 100000          10000   I        4   0.0     3         1425.42          NaN          NaN            NaN            NaN           2.60           5.63           0.00         0.0                 NaN              NaN
+azure-centralus     pg 100000          10000   I       16   0.0     3         4848.01          NaN          NaN            NaN            NaN           3.01           6.52           0.00         0.0                 NaN              NaN
+
+Degradação:
+             tag system  read_recent  n_inserts  reps  read_p50_inicio_ms  read_p50_fim_ms  insert_p50_primeiras200_ms  insert_p50_ultimas200_ms
+azure-centralus  delta        False       2000     1              324.25           346.06                      252.33                    423.67
+azure-centralus  delta         True       2000     1              316.11           185.14                      237.19                    438.80
+azure-centralus     pg        False       2000     1                0.23             0.18                        1.40                      1.39
+azure-centralus     pg         True       2000     1                0.23             0.17                        1.36                      1.35
+
+Arquivos gerados em results/ (summary.csv, per_run.csv, tabelas.tex, figs/)
+=== fim do perfil azure: Mon Dec  7 22:09:06 UTC 2026

@@ -1,0 +1,18 @@
+# Estado e credenciais do Terraform: nunca publicar
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+*.tfvars
+# Variáveis de ambiente com senhas e chaves
+bench.env
+bench.env.*
+*.env
+*.pem
+# Python
+__pycache__/
+.venv/
+# Saídas locais recriáveis
+bench/results/
+bench/checks/
+resultados/unificado/
