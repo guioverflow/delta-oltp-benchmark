@@ -1,0 +1,5 @@
+tag,system,read_recent,n_inserts,reps,read_p50_inicio_ms,read_p50_fim_ms,insert_p50_primeiras200_ms,insert_p50_ultimas200_ms
+azure-centralus,delta,False,2000,1,324.2505,346.057,252.33100000000002,423.672
+azure-centralus,delta,True,2000,1,316.1075,185.138,237.18849999999998,438.80150000000003
+azure-centralus,pg,False,2000,1,0.228,0.183,1.404,1.3944999999999999
+azure-centralus,pg,True,2000,1,0.228,0.1735,1.364,1.3485

@@ -1,0 +1,2 @@
+{"run_id": "degrade_delta_insert_n100000", "system": "delta", "op": "insert", "rows": 100000, "updates": 2000, "env": "aws us-east-1a ec2=m6i.2xlarge rds=db.m6g.large pg=16.13", "delta_version": 2009, "delta_active_files": 2010, "delta_log_files": 2032, "delta_log_bytes": 44173310, "delta_data_files_total": 2010, "delta_data_bytes_total": 119453223}
+{"run_id": "degrade_pg_insert_n100000", "system": "pg", "op": "insert", "rows": 100000, "updates": 2000, "env": "aws us-east-1a ec2=m6i.2xlarge rds=db.m6g.large pg=16.13"}

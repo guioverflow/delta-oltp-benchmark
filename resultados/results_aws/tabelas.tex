@@ -1,0 +1,69 @@
+% Mistura A, 100000 linhas
+\begin{tabular}{llrrrr}
+\toprule
+Sistema & Clientes & Vazão (op/s) & leitura p50/p99 (ms) & atualização p50/p99 (ms) & Conflitos \\
+\midrule
+Delta Lake & 1 & 1.1 & 660.1 / 924.7 & 1101.4 / 1756.6 & 0.0\% \\
+PostgreSQL & 1 & 1462.8 & 0.2 / 0.3 & 1.1 / 1.7 & -- \\
+Delta Lake & 4 & 3.8 & 641.0 / 1575.4 & 1209.8 / 3712.1 & 17.4\% \\
+PostgreSQL & 4 & 3802.2 & 0.2 / 0.5 & 1.9 / 3.6 & -- \\
+Delta Lake & 16 & 8.6 & 653.1 / 1472.1 & 2502.4 / 12040.4 & 55.5\% \\
+PostgreSQL & 16 & 10653.6 & 0.3 / 1.8 & 2.1 / 11.9 & -- \\
+\bottomrule
+\end{tabular}
+
+% Mistura B, 100000 linhas
+\begin{tabular}{llrrrr}
+\toprule
+Sistema & Clientes & Vazão (op/s) & leitura p50/p99 (ms) & atualização p50/p99 (ms) & Conflitos \\
+\midrule
+Delta Lake & 1 & 1.5 & 612.2 / 930.1 & 1033.8 / 1849.0 & 0.0\% \\
+PostgreSQL & 1 & 4579.2 & 0.2 / 0.3 & 1.1 / 1.5 & -- \\
+Delta Lake & 4 & 5.7 & 639.8 / 1466.6 & 1096.2 / 3102.1 & 1.8\% \\
+PostgreSQL & 4 & 12966.3 & 0.2 / 0.5 & 1.4 / 2.6 & -- \\
+Delta Lake & 16 & 20.8 & 667.0 / 2529.4 & 1227.7 / 4812.5 & 10.8\% \\
+PostgreSQL & 16 & 19218.5 & 0.7 / 2.2 & 2.3 / 7.8 & -- \\
+\bottomrule
+\end{tabular}
+
+% Mistura I, 100000 linhas
+\begin{tabular}{llrrr}
+\toprule
+Sistema & Clientes & Vazão (op/s) & inserção p50/p99 (ms) & Conflitos \\
+\midrule
+Delta Lake & 1 & 1.6 & 614.8 / 1152.0 & 0.0\% \\
+PostgreSQL & 1 & 866.8 & 1.1 / 1.4 & -- \\
+Delta Lake & 4 & 4.2 & 878.6 / 3370.7 & 0.1\% \\
+PostgreSQL & 4 & 2044.8 & 1.9 / 2.8 & -- \\
+Delta Lake & 16 & 6.2 & 1799.7 / 12804.7 & 15.7\% \\
+PostgreSQL & 16 & 7597.5 & 2.1 / 4.1 & -- \\
+\bottomrule
+\end{tabular}
+
+% Mistura A, 1000000 linhas
+\begin{tabular}{llrrrr}
+\toprule
+Sistema & Clientes & Vazão (op/s) & leitura p50/p99 (ms) & atualização p50/p99 (ms) & Conflitos \\
+\midrule
+Delta Lake & 1 & 0.9 & 812.0 / 2568.4 & 1255.8 / 1799.3 & 0.0\% \\
+PostgreSQL & 1 & 1499.6 & 0.2 / 0.3 & 1.1 / 1.5 & -- \\
+Delta Lake & 4 & 3.7 & 730.3 / 1435.6 & 1354.4 / 2694.1 & 2.1\% \\
+PostgreSQL & 4 & 3913.8 & 0.2 / 0.5 & 1.8 / 3.1 & -- \\
+Delta Lake & 16 & 10.3 & 691.2 / 2995.9 & 1928.6 / 8157.5 & 15.3\% \\
+PostgreSQL & 16 & 10969.6 & 0.4 / 1.7 & 2.1 / 9.1 & -- \\
+\bottomrule
+\end{tabular}
+
+% Mistura I, 1000000 linhas
+\begin{tabular}{llrrr}
+\toprule
+Sistema & Clientes & Vazão (op/s) & inserção p50/p99 (ms) & Conflitos \\
+\midrule
+Delta Lake & 1 & 1.4 & 650.0 / 1581.2 & 0.0\% \\
+PostgreSQL & 1 & 890.2 & 1.1 / 1.4 & -- \\
+Delta Lake & 4 & 4.0 & 900.8 / 3472.2 & 0.0\% \\
+PostgreSQL & 4 & 2069.6 & 1.9 / 2.7 & -- \\
+Delta Lake & 16 & 5.8 & 1770.3 / 16621.2 & 15.2\% \\
+PostgreSQL & 16 & 7472.5 & 2.1 / 4.2 & -- \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,3 @@
+system,write_op,read_p50_inicio_ms,read_p50_fim_ms,write_p50_ms
+delta,insert,541.3565,664.6395,691.5264999999999
+pg,insert,0.3915,0.154,0.608

@@ -1,0 +1,5 @@
+tag,system,read_recent,n_inserts,reps,read_p50_inicio_ms,read_p50_fim_ms,insert_p50_primeiras200_ms,insert_p50_ultimas200_ms
+base,delta,False,2000,3,529.268,680.064,597.5915,799.909
+base,delta,True,2000,3,543.4124999999999,494.33299999999997,614.4295,797.795
+base,pg,False,2000,3,0.2145,0.147,0.679,1.0579999999999998
+base,pg,True,2000,3,0.1825,0.128,0.582,1.105

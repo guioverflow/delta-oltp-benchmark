@@ -1,0 +1,94 @@
+{
+  "etiqueta": "azure-centralus-fim",
+  "env_desc": "azure centralus vm=Standard_D8s_v6 pg=GP_Standard_D2ds_v5 pg16",
+  "quando": "2026-12-07T22:08:51+0000",
+  "python": "3.12.3",
+  "kernel": "7.0.0-1020-azure",
+  "cpus": 8,
+  "deltalake": "1.7.0",
+  "cpu_modelo": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "pg_version": "PostgreSQL 16.16 on x86_64-pc-linux-gnu, compiled by gcc (GCC) 13.2.0, 64-bit",
+  "pg_settings": {
+    "autovacuum": [
+      "on",
+      null
+    ],
+    "checkpoint_timeout": [
+      "600",
+      "s"
+    ],
+    "default_transaction_isolation": [
+      "read committed",
+      null
+    ],
+    "effective_cache_size": [
+      "786432",
+      "8kB"
+    ],
+    "fsync": [
+      "on",
+      null
+    ],
+    "full_page_writes": [
+      "on",
+      null
+    ],
+    "max_connections": [
+      "859",
+      null
+    ],
+    "max_wal_size": [
+      "4096",
+      "MB"
+    ],
+    "random_page_cost": [
+      "2",
+      null
+    ],
+    "shared_buffers": [
+      "262144",
+      "8kB"
+    ],
+    "ssl": [
+      "on",
+      null
+    ],
+    "synchronous_commit": [
+      "on",
+      null
+    ],
+    "wal_buffers": [
+      "2048",
+      "8kB"
+    ],
+    "wal_level": [
+      "replica",
+      null
+    ],
+    "work_mem": [
+      "4096",
+      "kB"
+    ]
+  },
+  "rtt_pg_select1": {
+    "n": 190,
+    "p50_ms": 0.14324400035548024,
+    "p90_ms": 0.15701400025136536,
+    "min_ms": 0.13240800035418943,
+    "max_ms": 3.0945329999667592
+  },
+  "rtt_objeto_put_1kb": {
+    "n": 95,
+    "p50_ms": 16.533019000235072,
+    "p90_ms": 18.972875999679673,
+    "min_ms": 14.259305000450695,
+    "max_ms": 39.22634700029448
+  },
+  "rtt_objeto_get_1kb": {
+    "n": 95,
+    "p50_ms": 7.68305000019609,
+    "p90_ms": 9.066762999282219,
+    "min_ms": 6.1692080007560435,
+    "max_ms": 13.914157000726846
+  }
+}

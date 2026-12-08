@@ -1,0 +1,94 @@
+{
+  "etiqueta": "base-fim",
+  "env_desc": "aws us-east-1a ec2=m6i.2xlarge rds=db.m6g.large pg=16.13",
+  "quando": "2026-12-08T02:19:33+0000",
+  "python": "3.12.3",
+  "kernel": "7.0.0-1021-aws",
+  "cpus": 8,
+  "deltalake": "1.7.0",
+  "cpu_modelo": "Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz",
+  "pg_version": "PostgreSQL 16.13 on aarch64-unknown-linux-gnu, compiled by aarch64-unknown-linux-gnu-gcc (GCC) 12.4.0, 64-bit",
+  "pg_settings": {
+    "autovacuum": [
+      "on",
+      null
+    ],
+    "checkpoint_timeout": [
+      "300",
+      "s"
+    ],
+    "default_transaction_isolation": [
+      "read committed",
+      null
+    ],
+    "effective_cache_size": [
+      "482475",
+      "8kB"
+    ],
+    "fsync": [
+      "on",
+      null
+    ],
+    "full_page_writes": [
+      "on",
+      null
+    ],
+    "max_connections": [
+      "829",
+      null
+    ],
+    "max_wal_size": [
+      "2048",
+      "MB"
+    ],
+    "random_page_cost": [
+      "4",
+      null
+    ],
+    "shared_buffers": [
+      "241237",
+      "8kB"
+    ],
+    "ssl": [
+      "on",
+      null
+    ],
+    "synchronous_commit": [
+      "on",
+      null
+    ],
+    "wal_buffers": [
+      "7538",
+      "8kB"
+    ],
+    "wal_level": [
+      "minimal",
+      null
+    ],
+    "work_mem": [
+      "4096",
+      "kB"
+    ]
+  },
+  "rtt_pg_select1": {
+    "n": 190,
+    "p50_ms": 0.2548610009398544,
+    "p90_ms": 0.26852799783227965,
+    "min_ms": 0.22584700127481483,
+    "max_ms": 0.2947670000139624
+  },
+  "rtt_objeto_put_1kb": {
+    "n": 95,
+    "p50_ms": 29.00056799990125,
+    "p90_ms": 33.23499799807905,
+    "min_ms": 21.79499700287124,
+    "max_ms": 56.68637800044962
+  },
+  "rtt_objeto_get_1kb": {
+    "n": 95,
+    "p50_ms": 25.420496000151616,
+    "p90_ms": 32.6596979975875,
+    "min_ms": 16.657290998409735,
+    "max_ms": 42.662068000936415
+  }
+}
