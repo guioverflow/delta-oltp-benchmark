@@ -204,7 +204,7 @@ C += [
  ("Escrita 1 cliente, PG: máximo (ms)", 1.5, max(pg_esc1), "pooled_summary", .05),
  ("Azure 1 cl.: regravação / soma das etapas (%)", 59, 100 * etapas[2] / sum(etapas), "breakdown_pooled", .05),
  ("Azure 1 cl.: abrir + confirmar / soma (%)", 32, 100 * (etapas[0] + etapas[3]) / sum(etapas), "breakdown_pooled", .05),
- ("AWS A 1 cl.: amostras acima do p95", 10, amostras_acima_p95(), "raw (texto: cerca de dez)", ("sig", 1)),
+ ("AWS A 1 cl.: amostras acima do p95", 11, amostras_acima_p95(), "raw", "eq"),
  ("Vazão PG 1 milhão vs 100 mil: mínimo (%)", -1.6, min(pg_var), "pooled_summary", .05),
  ("Vazão PG 1 milhão vs 100 mil: máximo (%)", 3.0, max(pg_var), "pooled_summary", .05),
  ("Acúmulo PG: leitura mediana < 0,25 ms", 0.25, pg_leitura_max(), "degrade, todas as medições", 0),
