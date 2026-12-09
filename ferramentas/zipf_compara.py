@@ -36,3 +36,11 @@ for nome, g in [("kit", ScrambledZipfian(N, random.Random(1))), ("YCSB", ZipfYCS
         res.append(f"{N//linhas} arq.: {np.sum(p**2):.3f}")
     print(f"{nome:5s} chave mais popular: {100*top:.1f}% | P(mesmo arquivo): " + " | ".join(res))
 print("referência uniforme: 100 arq. 0.010 | 10 arq. 0.100 | 1 arq. 1.000")
+
+# Tabela de 1 milhão de linhas (100 arquivos de 10 mil linhas): o gerador do kit sorteia sobre 1 milhão de chaves.
+N1M = 1_000_000
+g = ScrambledZipfian(N1M, random.Random(1))
+ks = np.array([g.next() for _ in range(AMOSTRAS)])
+p = np.bincount(ks // 10_000) / AMOSTRAS
+print(f"kit 1M chave mais popular: {100 * np.bincount(ks, minlength=N1M).max() / AMOSTRAS:.1f}% | "
+      f"P(mesmo arquivo), 100 arq.: {np.sum(p**2):.3f}")

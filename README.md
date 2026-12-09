@@ -76,7 +76,7 @@ python ferramentas\zipf_compara.py
 
 Os percentis do artigo vêm de `pooled_summary.csv` e `breakdown_pooled.csv`, calculados sobre as amostras das repetições reunidas. Os arquivos `summary.csv` e `tabelas.tex` que acompanham os resultados brutos trazem a média dos percentis de cada repetição e não foram usados no artigo.
 
-`confere_numeros.py` compara 74 valores citados no artigo com os recalculados a partir dos dados brutos, na mesma precisão em que aparecem no texto, confere em cada execução do Delta Lake que a versão final do log é igual às escritas confirmadas mais as versões da carga inicial e termina com `TUDO CONFERE` quando tudo bate.
+`confere_numeros.py` compara 72 valores citados no artigo com os recalculados a partir dos dados brutos, na mesma precisão em que aparecem no texto, confere em cada execução do Delta Lake que a versão final do log é igual às escritas confirmadas mais as versões da carga inicial e termina com `TUDO CONFERE` quando tudo bate.
 
 ## Formato dos dados
 

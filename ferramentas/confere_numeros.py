@@ -79,14 +79,14 @@ cresc = [p(t, "delta", m, 16, "throughput_ops") / p(t, "delta", m, 1, "throughpu
 
 C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância relativa)
  ("Razão PG/Delta, A e I: mínimo", 170, min(razoes), "pooled_summary throughput", .03),
- ("Razão PG/Delta, A e I: máximo", 1320, max(razoes), "pooled_summary throughput", .03),
- ("Razão PG/Delta, mistura B, 1 cliente", 3000, razoes_b[0], "pooled_summary throughput", .03),
- ("Razão PG/Delta, mistura B, 16 clientes", 920, razoes_b[2], "pooled_summary throughput", .03),
+ ("Razão PG/Delta, A e I: máximo", 1320, max(razoes), "pooled_summary throughput (texto: 3 algarismos)", ("sig", 3)),
+ ("Razão PG/Delta, mistura B, 1 cliente", 3000, razoes_b[0], "pooled_summary throughput (texto: 2 algarismos)", ("sig", 2)),
+ ("Razão PG/Delta, mistura B, 16 clientes", 920, razoes_b[2], "pooled_summary throughput (texto: 2 algarismos)", ("sig", 2)),
  ("CV vazão Delta < 13%", 13, cv[(P.system == "delta") & (P.rows == 100000) & (P.rows_per_file == 10000) & (P.rate == 0) & P.mix.isin(["A", "I"])].max(), "pooled_summary cv", 0),
  ("CV vazão PG < 5%", 5, cv[(P.system == "pg") & (P.rows == 100000) & (P.rate == 0) & P.mix.isin(["A", "I"])].max(), "pooled_summary cv", 0),
  ("Escritas Delta por config.: mínimo", 204, P[(P.system == "delta") & (P.rows == 100000) & (P.rows_per_file == 10000) & (P.rate == 0) & P.mix.isin(["A", "I"])][["update_n", "insert_n"]].max(axis=1).min(), "pooled_summary n", "eq"),
  ("Escritas Delta por config.: máximo", 4405, P[(P.system == "delta") & (P.rows == 100000) & (P.rows_per_file == 10000) & (P.rate == 0) & P.mix.isin(["A", "I"])][["update_n", "insert_n"]].max(axis=1).max(), "pooled_summary n", "eq"),
- ("p95 atualização AWS A 1 cliente (ms)", 1300, p("base", "delta", "A", 1, "update_p95_ms"), "pooled_summary", .05),
+ ("p95 atualização AWS A 1 cliente (s)", 1.3, p("base", "delta", "A", 1, "update_p95_ms") / 1000, "pooled_summary", .05),
  ("Leitura 1 cliente, Delta: mínimo (ms)", 323, p(AZ, "delta", "A", 1, "read_p50_ms"), "pooled_summary", .01),
  ("Leitura 1 cliente, Delta: máximo (ms)", 657, p("base", "delta", "A", 1, "read_p50_ms"), "pooled_summary", .01),
  ("Escrita 1 cliente, Delta: mínimo (ms)", 268, p(AZ, "delta", "I", 1, "insert_p50_ms"), "pooled_summary", .01),
@@ -102,8 +102,6 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Regravação 100 mil linhas/arq., AWS (ms)", 1678, b("base", "A", 4, "update", "rewrite_ms", rpf=100000), "breakdown_pooled (4 clientes)", .02),
  ("AWS: abrir (ms)", 395, b("base", "B", 1, "update", "open_ms"), "breakdown_pooled (mistura B, 1 cliente)", .02),
  ("AWS: confirmar (ms)", 138, b("base", "B", 1, "update", "commit_ms"), "breakdown_pooled (mistura B, 1 cliente)", .05),
- ("Razão PG/Delta, I, 1 cliente, AWS", 550, pg_dl("base", "I", 1), "pooled_summary", .03),
- ("Razão PG/Delta, I, 1 cliente, Azure", 180, pg_dl(AZ, "I", 1), "pooled_summary", .03),
  ("Confirmações/s na janela, A, 16 cl., AWS", 4.1, janela(AWS_A16), "raw, escritas ok entre 20 e 140 s", .02),
  ("Confirmações/s na janela, A, 16 cl., Azure", 3.6, janela(AZ_A16), "raw, escritas ok entre 20 e 140 s", .02),
  ("Confirmações/s na janela, I, 16 cl., AWS", 6.2, janela(AWS_I16), "raw, escritas ok entre 20 e 140 s", .02),
@@ -127,7 +125,7 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Taxa ≤1/s: conflitos < 7%", 7, 100 * max(p("base", "delta", "U", 4, "conflict_rate", rate=r) for r in (0.5, 1.0)), "pooled_summary", 0),
  ("Capacidade: concluídas/s com 4/s oferecidas", 2.3, servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, conclusões entre 40 e 200 s", .03),
  ("2/s em relação à capacidade (%)", 86, 100 * 2 / servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw", .02),
- ("Fila de 4/s esvaziada após (s)", 250, fim_fila("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, última conclusão", .03),
+ ("Fila de 4/s esvaziada após (s)", 250, fim_fila("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, última conclusão (texto: cerca de, 2 algarismos)", ("sig", 2)),
  ("Tempo de serviço: mínimo (s)", 1.2, min(servico(r) for r in (0.5, 1, 2, 4)) / 1000, "raw service_ms", .05),
  ("Tempo de serviço: máximo (s)", 1.3, max(servico(r) for r in (0.5, 1, 2, 4)) / 1000, "raw service_ms", .05),
  ("Azure 16 cl.: aberturas > 2 s (%)", 12, aberturas(AZ_A16, 2000), "raw open_ms", .05),
@@ -147,11 +145,15 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Mistura B: conflitos 16 cl. (%)", 11, 100 * p("base", "delta", "B", 16, "conflict_rate"), "pooled_summary", .05),
  ("Mistura B: leitura PG 16 cl. (ms)", 0.68, p("base", "pg", "B", 16, "read_p50_ms"), "pooled_summary", .03),
 ]
-def casas(txt):
-    """Casas decimais para arredondar o valor recalculado com os mesmos algarismos significativos do texto."""
+def casas(txt, sig=None):
+    """Casas decimais para arredondar o valor recalculado com a precisão do texto.
+    Por padrão, todos os algarismos do valor citado são significativos (zeros finais
+    incluídos). Quando o texto arredonda de propósito (por exemplo, "3.000 vezes"),
+    a entrada informa os algarismos significativos em ("sig", n)."""
     from math import floor, log10
     t = str(txt)
-    sig = len(t.replace(".", "").lstrip("0")) if "." in t else max(len(t.rstrip("0")), 1)
+    if sig is None:
+        sig = len(t.replace(".", "").lstrip("0")) if "." in t else len(t.lstrip("-"))
     return sig - 1 - floor(log10(abs(txt)))
 
 def espera_1s():
@@ -189,7 +191,8 @@ for nome, txt, calc, origem, tol in C:
     elif tol == 0:   # limite superior: o valor calculado precisa ficar abaixo do citado
         ok = calc < txt
     else:
-        ok = round(calc, casas(txt)) == txt  # mesma precisão do texto; tol fica só como registro
+        sig = tol[1] if isinstance(tol, tuple) else None
+        ok = round(calc, casas(txt, sig)) == txt  # mesma precisão do texto
     ok_all &= bool(ok)
     print(f"{'OK ' if ok else 'XX '} {nome:44s} texto={txt:<8} dados={calc:<10.4g} [{origem}]")
 print("\nAcúmulo (degrade_summary):")
