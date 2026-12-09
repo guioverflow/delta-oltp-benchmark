@@ -108,9 +108,9 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Confirmações/s na janela, A, 16 cl., Azure", 3.6, janela(AZ_A16), "raw, escritas ok entre 20 e 140 s", .02),
  ("Confirmações/s na janela, I, 16 cl., AWS", 6.2, janela(AWS_I16), "raw, escritas ok entre 20 e 140 s", .02),
  ("Confirmações/s na janela, I, 16 cl., Azure", 12.2, janela(AZ_I16), "raw, escritas ok entre 20 e 140 s", .02),
- ("Teto das atualizações AWS/Azure: +14%", 14, 100 * (janela(AWS_A16) / janela(AZ_A16) - 1), "raw", .05),
- ("Crescimento da vazão 1->16 cl.: mínimo", 3.5, min(cresc), "pooled_summary", .02),
- ("Crescimento da vazão 1->16 cl.: máximo", 7.8, max(cresc), "pooled_summary", .02),
+ ("Teto das atualizações AWS/Azure: +15%", 15, 100 * (janela(AWS_A16) / janela(AZ_A16) - 1), "raw", .05),
+ ("Crescimento da vazão 1->16 cl.: mínimo", 3.4, min(cresc), "pooled_summary", .02),
+ ("Crescimento da vazão 1->16 cl.: máximo", 7.7, max(cresc), "pooled_summary", .02),
  ("Conflitos A 4 cl. (%)", 17, 100 * p("base", "delta", "A", 4, "conflict_rate"), "pooled_summary", .05),
  ("Conflitos A 16 cl. AWS (%)", 55, 100 * p("base", "delta", "A", 16, "conflict_rate"), "pooled_summary", .02),
  ("Conflitos A 16 cl. Azure (%)", 54, 100 * p(AZ, "delta", "A", 16, "conflict_rate"), "pooled_summary", .02),
@@ -126,7 +126,7 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Taxa 4/s: p50 (s)", 55, p("base", "delta", "U", 4, "update_p50_ms", rate=4.0) / 1000, "pooled_summary", .03),
  ("Taxa ≤1/s: conflitos < 7%", 7, 100 * max(p("base", "delta", "U", 4, "conflict_rate", rate=r) for r in (0.5, 1.0)), "pooled_summary", 0),
  ("Capacidade: concluídas/s com 4/s oferecidas", 2.3, servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, conclusões entre 40 e 200 s", .03),
- ("2/s em relação à capacidade (%)", 87, 100 * 2 / servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw", .02),
+ ("2/s em relação à capacidade (%)", 86, 100 * 2 / servido("delta_U_c4_n100000_q4_r*.csv.gz"), "raw", .02),
  ("Fila de 4/s esvaziada após (s)", 250, fim_fila("delta_U_c4_n100000_q4_r*.csv.gz"), "raw, última conclusão", .03),
  ("Tempo de serviço: mínimo (s)", 1.2, min(servico(r) for r in (0.5, 1, 2, 4)) / 1000, "raw service_ms", .05),
  ("Tempo de serviço: máximo (s)", 1.3, max(servico(r) for r in (0.5, 1, 2, 4)) / 1000, "raw service_ms", .05),
@@ -147,6 +147,32 @@ C = [  # (afirmação, valor no texto, valor recalculado, origem, tolerância re
  ("Mistura B: conflitos 16 cl. (%)", 11, 100 * p("base", "delta", "B", 16, "conflict_rate"), "pooled_summary", .05),
  ("Mistura B: leitura PG 16 cl. (ms)", 0.68, p("base", "pg", "B", 16, "read_p50_ms"), "pooled_summary", .03),
 ]
+def casas(txt):
+    """Casas decimais para arredondar o valor recalculado com os mesmos algarismos significativos do texto."""
+    from math import floor, log10
+    t = str(txt)
+    sig = len(t.replace(".", "").lstrip("0")) if "." in t else max(len(t.rstrip("0")), 1)
+    return sig - 1 - floor(log10(abs(txt)))
+
+def espera_1s():
+    fs = glob.glob(str(R / "raw" / "delta_U_c4_n100000_q1_r*.csv.gz"))
+    d = pd.concat([pd.read_csv(f, usecols=["t", "latency_ms", "service_ms"]) for f in fs])
+    d = d[(d.t >= 20) & (d.t < 140)]
+    return 100 * float(((d.latency_ms - d.service_ms) > 100).mean())
+
+def recentes(pads):
+    d = pd.concat([pd.read_csv(R / "degrade" / f) for f in pads.split()])
+    r = d[d.op == "read"].groupby("n_updates").latency_ms.median()
+    return 100 * float(r.loc[2000] / r.loc[100] - 1)
+
+C += [
+ ("Taxa 1/s: esperas > 100 ms (%)", 31, espera_1s(), "raw, latência menos serviço", 0.05),
+ ("Taxa 1/s: p99 (s)", 5.5, p("base", "delta", "U", 4, "update_p99_ms", rate=1.0) / 1000, "pooled_summary", .05),
+ ("Azure: confirmar, 4 cl. (ms)", 148, b(AZ, "A", 4, "update", "commit_ms"), "breakdown_pooled", .02),
+ ("Azure: confirmar, 16 cl. (ms)", 223, b(AZ, "A", 16, "update", "commit_ms"), "breakdown_pooled", .02),
+ ("Chaves recentes AWS, 100->2000 (%)", 4, recentes("degrade_delta_insert_n100000_recent.csv degrade_delta_insert_n100000_recent_r2.csv degrade_delta_insert_n100000_recent_r3.csv"), "degrade", .05),
+ ("Chaves recentes Azure, 100->2000 (%)", 29, recentes("degrade_delta_insert_n100000_recent_azure-centralus.csv"), "degrade", .05),
+]
 ok_all = True
 cf = []
 for _, r in runs[runs.system == "delta"].dropna(subset=["delta_version"]).iterrows():
@@ -163,7 +189,7 @@ for nome, txt, calc, origem, tol in C:
     elif tol == 0:   # limite superior: o valor calculado precisa ficar abaixo do citado
         ok = calc < txt
     else:
-        ok = abs(calc - txt) <= tol * abs(txt) + 1e-9
+        ok = round(calc, casas(txt)) == txt  # mesma precisão do texto; tol fica só como registro
     ok_all &= bool(ok)
     print(f"{'OK ' if ok else 'XX '} {nome:44s} texto={txt:<8} dados={calc:<10.4g} [{origem}]")
 print("\nAcúmulo (degrade_summary):")
